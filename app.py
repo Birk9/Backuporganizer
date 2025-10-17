@@ -1,5 +1,6 @@
 from collectionmanager import CollectionManager
 from backupmanager import BackupManager
+import restinterface
 
 # TODO Add docstrings to each function
 
@@ -108,3 +109,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

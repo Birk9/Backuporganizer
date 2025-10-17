@@ -1,4 +1,5 @@
 from datacollection import DataCollection
+import json
 
 class CollectionManager:
     """Manages a set of data collections.
@@ -14,8 +15,6 @@ class CollectionManager:
         """ Create and add a DataCollection to the set of managed collections. 
         
         Return True if the new collection was added, otherwise False. """
-        
-        # Create a DataCollection object, and set the name, description, etc. to the ones in the parameters.
         dc = DataCollection()
         dc.name = name
         dc.description = description
@@ -25,7 +24,6 @@ class CollectionManager:
         old_len = len(self.__collections)
         self.__collections.append(dc)
         add_ok = len(self.__collections) != old_len
-
         return add_ok
 
     def overview(self):
@@ -38,69 +36,37 @@ class CollectionManager:
 
     def detailed_overview(self):
         """  Detailed overview of the managed DataCollections
-
         Return an array of arrays of strings, one per DataCollection object. """        
-
-        # Comment: full_str() returns an array of strings, which we put as one element in the array out.
-        # We could have smashed all the strings from full_str() together into one single multi-line string,
-        # but that would reduce our ability to do good things with it in the next step.
-        #
-        # In app.py, we solve this by introducing the method "print_info(lines)", which
-        # prints out an array of strings, and then make sure to use it in e.g. test_list() where we know
-        # we are going to get this array of arrays of strings.
-
         out = []
         for dc in self.__collections:
             out.append(dc.full_str())
-
-        # TODO:
-        # for each element dc in self.__collections,
-        # append the result from dc.full_str() to out.
 
         return out
 
     def info(self, collection_name):
         """ Detailed overview of a single DataCollection.
-
         collection_name is the name of the desired data collection.
-
         Return an array of strings that represent the single data_collection"""
-
-        # Comment: We will probably need to find single collections in many places,
-        # so let's introduce and use the method "get" to find a collection based on the name.
-        # In this case, we then return the full_str() from the found collection.
-
         dc = self.get(collection_name)
         return dc.full_str()
 
-
     def get(self, collection_name):
         """ Find and return the first data collection that matches collection_name. """
-
         dcs = [x for x in self.__collections if x.name==collection_name]
-        return dcs[0]
+        return dcs[0] if dcs else None
 
     def search(self, name):
         """ Find all data collections that matches name. 
-
         Return an array of brief descriptions for each matching collection. """
-
-
         matching_collections = [x for x in self.__collections if name in x.name]
         out = []
         for dc in matching_collections:
             out.append(dc.brief_str())
-        # TODO:
-        # for each element dc in matching_collections,
-        # append the result from dc.brief_str() to out.
-
         return out
 
     def edit(self, collection_name, modification_date=None, updated=None):
         """ Modify the first data collection that maches collection_name.
-
         Return the modified data collection.
-        
         """
         dc = self.get(collection_name)
         if dc and None != modification_date: dc.modification_date = modification_date
@@ -109,13 +75,23 @@ class CollectionManager:
 
     def delete(self, collection_name):
         """ Delete the first data collection that matches collection_name.
-
         Return True if a collection was found and deleted, otherwise False. """
-
         old_len = len(self.__collections)
         self.__collections = [x for x in self.__collections if x.name != collection_name]
         new_len = len(self.__collections)
-
         return new_len == old_len-1
 
+    def overview_json(self):
+        return [vars(dc) for dc in self.__collections]
     
+    def detailed_overview_json(self):
+        return [vars(dc) for dc in self.__collections]
+    
+    def info_json(self, collection_name):
+        dc = self.get(collection_name)
+        if dc:
+            return json.loads(dc.full_json())
+        return None
+    
+    def search_json(self, term):
+        return [vars(dc) for dc in self.__collections if term in dc.name]
